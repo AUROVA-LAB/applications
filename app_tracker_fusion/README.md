@@ -5,73 +5,78 @@ This repository contains the code for the ICINCO 2023 paper [Robust Single Objec
 
 ## Installation instructions
 
-1. **Create a catkin workspace**:
+### Requirements to use application:
+These repository has migrated to ROS 2, the version of ROS 1 is in the main branch.
+- System requirements: Ubuntu 24.04 and ROS Jazzy. 
+- Local libraries: [lib_planning](https://github.com/AUROVA-LAB/lib_planning).
 ```
-    mkdir tracker_fusion_ws
-    cd tracker_fusion_ws
-    catkin init
+cd INSTALLATION/PATH/LIBRARIES
+git clone https://github.com/AUROVA-LAB/lib_planning
+cd lib_planning/
+mkdir build
+cd build
+cmake .. 
+make
+sudo make install
+```
+- External ROS packages: 
+```
+sudo apt-get install ros-jazzy-ackermann-\* ros-jazzy-robot-state-\* ros-jazzy-xacro 
+```
+- Local ROS packages: [robot_blue](https://github.com/AUROVA-LAB/robot_blue), [aurova_preprocessed](https://github.com/AUROVA-LAB/aurova_preprocessed), [aurova_detections](https://github.com/AUROVA-LAB/aurova_detections), and [aurova_planning](https://github.com/AUROVA-LAB/aurova_planning).
+```
+cd PATH/TO/aurova_ws/src
+git clone https://github.com/AUROVA-LAB/applications --branch ros2
+git clone https://github.com/AUROVA-LAB/robot_blue --branch ros2
+git clone https://github.com/AUROVA-LAB/aurova_preprocessed --branch ros2
+git clone https://github.com/AUROVA-LAB/aurova_detections --branch ros2
+git clone https://github.com/AUROVA-LAB/aurova_planning --branch ros2
+
+cd ..
+colcon build --symlink-install --cmake-args -DCMAKE_BUILD_TYPE=Release --packages-up-to app_tracker_fusion 
+```
+- Image trackers
+```
+cd PATH/TO/aurova_ws/src/aurova_detections/image_trackers_ouster
+docker build -t aurova_image_tracker:jazzy .
 ```
 
-2. **Clone Repositories**:
-    - Clone the [applications](https://github.com/AUROVA-LAB/applications) repository.
+### Docker usage
+In `applications` there is a Dockerfile for installation in other OS. Download the local packages (checkout the ros2 branch), and build the docker image:
+```
+  cd /PATH/TO/aurova_ws/applications
+  docker build -t ros2-jazzy .
+```
 
-    - Clone the repository [aurova_detections](https://github.com/AUROVA-LAB/aurova_detections). To compile only the needed files, leave the dependecies:
-      ```
-      <exec_depend>tracker_filter</exec_depend>
-      <exec_depend>detection_msgs</exec_depend>
-      ```
-      of the file `aurova_detections/aurova_detections/package.xml`, and comment the others dependecies.
+Run the Docker image, sharing the correspondig directories:
+```
+docker run --rm --gpus all --ipc=host --ulimit memlock=-1 --ulimit stack=67108864 -it --privileged -e DISPLAY=$DISPLAY -v /tmp/.X11-unix:/tmp/.X11-unix:rw -v /dev:/dev -v /PATH/TO/aurova_ws:/home/ubuntu/aurova_ws -v /PATH/TO/rosbag:/PATH/TO/rosbag --name ros2-jazzy ros2-jazzy
+```
 
-    - Clone the repository [aurova_planning](https://github.com/AUROVA-LAB/aurova_planning). To compile only the needed files, leave the dependecies:
-      ```
-      <exec_depend>local_planning</exec_depend>
-      ```
-      of the file `aurova_planning/aurova_planning/package.xml`, and comment the others dependecies.
-
-    - Clone the repository [aurova_preprocessed](https://github.com/AUROVA-LAB/aurova_preprocessed). To compile only the needed files, leave the dependecies:
-      ```
-      <exec_depend>lidar_obstacle_detection</exec_depend> 
-      ```
-      of the file `aurova_planning/aurova_planning/package.xml`, and comment the others dependecies.
-
-3. **Install Libraries**:
-    - Follow the instructions to install the [lib_planning](https://github.com/AUROVA-LAB/lib_planning) library.
-
-4. **Build Docker Images**:
-    - Follow the instuctions of [image_trackers_ouster](https://github.com/AUROVA-LAB/aurova_detections/tree/main/image_trackers_ouster) to build the Docker image with the images trackers.
-    - Optionally, follow the instructions of [m2track_ros](https://github.com/AUROVA-LAB/aurova_detections/tree/main//m2track_ros) to build the Docker image with the point cloud tracker (consider that better results are reported without using it).
-
-5. **Requirements for BLUE robot (Optional)**. 
-    - Clone the repository [robot_blue](https://github.com/AUROVA-LAB/robot_blue).
-
-6. **Install ROS packages**:
-    ```
-    cd tracker_fusion_ws
-    catkin_make
-    ```
+For opening a new terminal in the docker:
+```
+docker exec -it ros2-jazzy /ros_entrypoint.sh "/bin/bash"
+```
 
 ## Usage
 
 1. **Run Docker Images**:
 
-    - For the image tracker:
-      ```
-      sudo docker run --rm --gpus all --ipc=host --ulimit memlock=-1 --ulimit stack=67108864 --net host -it aurova_image_tracker
-      ```
-    - Optionally for the point cloud tracker:
-        ```
-      sudo docker run --rm --gpus all --ipc=host --ulimit memlock=-1 --ulimit stack=67108864 --net host -it aurova_pc_tracker
-      ```
+  - For the image trackers:
+    ```
+    sudo docker run --rm --gpus all --ipc=host --ulimit memlock=-1 --ulimit stack=67108864 --net host -it aurova_image_tracker:jazzy
+    ```
+  - We do not migrated the point cloud tracker to ROS 2 as it didn't improve the performance. 
 
 2. **Launch ROS Nodes**:
     - Offline mode:
       ```
-      roslaunch app_tracker_fusion nav_follow_offline.launch
+      roslaunch app_tracker_fusion nav_follow_offline.xml
       ```
 
     - Online mode:
       ```
-      roslaunch app_tracker_fusion nav_follow_online.launch
+      roslaunch app_tracker_fusion nav_follow_online.xml
 	    ```
 
 ## Citation

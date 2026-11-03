@@ -52,6 +52,7 @@ System requirements: Ubuntu 24.04 and ROS 2 Jazzy. We have migrated this reposit
     - Local ROS packages: [robot_blue](https://github.com/AUROVA-LAB/robot_blue), [aurova_preprocessed](https://github.com/AUROVA-LAB/aurova_preprocessed), [aurova_odom](https://github.com/AUROVA-LAB/aurova_odom), [aurova_detections](https://github.com/AUROVA-LAB/aurova_detections), [aurova_localization](https://github.com/AUROVA-LAB/aurova_localization), and [aurova_planning](https://github.com/AUROVA-LAB/aurova_planning).
     ```
     cd PATH/TO/aurova_ws/src
+    git clone https://github.com/AUROVA-LAB/applications --branch ros2
     git clone https://github.com/AUROVA-LAB/robot_blue --branch ros2
     git clone https://github.com/AUROVA-LAB/aurova_preprocessed --branch ros2
     git clone https://github.com/AUROVA-LAB/aurova_odom --branch ros2
@@ -60,7 +61,7 @@ System requirements: Ubuntu 24.04 and ROS 2 Jazzy. We have migrated this reposit
     git clone https://github.com/AUROVA-LAB/aurova_planning --branch ros2
 
     cd ..
-    colcon build --symlink-install --cmake-args -DCMAKE_BUILD_TYPE=Release --packages-up-to app_geo_navigation 
+    colcon build --symlink-install --cmake-args -DCMAKE_BUILD_TYPE=Release --packages-up-to app_sim2real 
     ```
     - Ground boundaries detection (whole localization pipeline)
     ```
@@ -118,7 +119,7 @@ docker run --rm --gpus all --ipc=host --ulimit memlock=-1 --ulimit stack=6710886
 In other terminal, launch the rest of the nodes:
 
 ```
-ros2 launch Sim2Real_local_planner nav_network_GeoLoc_online.xml
+ros2 launch app_sim2real nav_network_GeoLoc_online.xml
 ```
 
 Wait until the vehicle is localized and send "2D Nav Goal" from rviz to start autonomous navigation. The followed route is defined in `params/nav_network_GeoLoc_online.yaml`. In other terminal run the docker for ground boundaries detection (whole localization pipeline):

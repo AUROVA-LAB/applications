@@ -1,0 +1,29 @@
+<launch>
+  <arg name="bag_file_1" default="/home/alolivas/aurova-lab/labrobotica/dataset/rosbag/ros2/follow_exp"/>
+  <!-- select your robot -->
+  <include file="$(find-pkg-share robot_blue)/launch/components/start_tf.launch.xml" />
+
+  <node pkg="tracker_filter" exec="tracker_filter" name="tracker_filter" output="screen">
+    <param from="$(find-pkg-share app_tracker_fusion)/params/nav_follow_offline.yaml" />
+  </node>
+
+  <node exec="rviz2" name="rviz2" pkg="rviz2" args="-d $(find-pkg-share app_tracker_fusion)/rviz/nav_follow.rviz" >
+    <param from="$(find-pkg-share app_tracker_fusion)/params/nav_follow_offline.yaml" />
+  </node>
+
+  <node name="local_planning" pkg="local_planning" exec="local_planning" >
+    <param from="$(find-pkg-share app_tracker_fusion)/params/nav_follow_offline.yaml" />
+    <remap from="semilocal_goal" to="target" />
+    <remap from="velodyne_points" to="ouster_filtered" />
+  </node>
+  <node pkg="merge_channels_ouster" name="merge_channels" exec="merge_channels_ouster">
+    <param from="$(find-pkg-share app_tracker_fusion)/params/nav_follow_offline.yaml" />
+  </node>
+
+  <node pkg="lidar_obstacle_detection"   exec="ouster_obstacle_filtering_node" name="ouster_obstacle_filtering_node" output="screen">
+    <param from="$(find-pkg-share app_tracker_fusion)/params/nav_follow_offline.yaml" />
+  </node>
+
+  <executable cmd="ros2 bag play $(var bag_file_1) --clock" output="screen" />
+  
+</launch>

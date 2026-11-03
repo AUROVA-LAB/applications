@@ -77,6 +77,7 @@ sudo apt-get install ros-jazzy-ackermann-\* ros-jazzy-robot-state-\* ros-jazzy-x
 - Local ROS packages: [robot_blue](https://github.com/AUROVA-LAB/robot_blue), [aurova_preprocessed](https://github.com/AUROVA-LAB/aurova_preprocessed), [aurova_odom](https://github.com/AUROVA-LAB/aurova_odom), [aurova_detections](https://github.com/AUROVA-LAB/aurova_detections), [aurova_localization](https://github.com/AUROVA-LAB/aurova_localization), and [aurova_planning](https://github.com/AUROVA-LAB/aurova_planning).
 ```
 cd PATH/TO/aurova_ws/src
+git clone https://github.com/AUROVA-LAB/applications --branch ros2
 git clone https://github.com/AUROVA-LAB/robot_blue --branch ros2
 git clone https://github.com/AUROVA-LAB/aurova_preprocessed --branch ros2
 git clone https://github.com/AUROVA-LAB/aurova_odom --branch ros2
